@@ -16,14 +16,14 @@ python .\w3u_gui.py
 
 表格文件支持 `.xlsx` 和 `.csv`。推荐使用 `.xlsx`：第一行是英文字段编码与英文名，第二行是中文属性名；表头使用深绿/浅绿配色，原版与自定义对象使用不同底色，并冻结前两行和识别列。XLSX 可以直接回写，不只是查看副本。
 
-物编基础数据默认从项目相对目录 `zhCN-1.27.0\mpq\Units` 加载。点击该目录框或右侧“浏览文件夹…”按钮都可以选择其他数据文件夹。三个文件选择框（原始物编文件、表格文件、输出文件）启动时均为空，避免误选测试文件。导出表格后，编辑并保存，再选择表格和输出路径；回写按钮与“另存为…”并排显示。
+物编基础数据默认从项目相对目录 `data\Units` 加载。仓库只提取并保留了单位表；技能、物品和科技导出需要另选与编辑器版本匹配的完整 `Units` 数据目录。点击该目录框或右侧“浏览文件夹…”按钮都可以选择其他数据文件夹。三个文件选择框（原始物编文件、表格文件、输出文件）启动时均为空，避免误选测试文件。导出表格后，编辑并保存，再选择表格和输出路径；回写按钮与“另存为…”并排显示。
 
 ## 快速流程：表格 → 物编文件 → 地图编辑器
 
-在 PowerShell 中进入工具目录：
+在 PowerShell 中进入工具目录（如果已经在 `ds` 目录中可跳过）：
 
 ```powershell
-cd S:\game\war3\map\the_last_forest\ds
+cd .\ds
 ```
 
 ### 1. 选择原始 W3U 和项目内的物编数据
@@ -31,7 +31,7 @@ cd S:\game\war3\map\the_last_forest\ds
 在面板中选择要处理的 `.w3u`、`.w3a`、`.w3t` 或 `.w3q`。默认数据目录为：
 
 ```powershell
-.\zhCN-1.27.0\mpq\Units
+.\data\Units
 ```
 
 也可在面板中选择其他包含 `UnitMetaData.slk` 的版本目录。
@@ -56,9 +56,9 @@ cd S:\game\war3\map\the_last_forest\ds
 W3A/W3T/W3Q 的命令行完整导出示例：
 
 ```powershell
-python .\w3u_tool.py mod-export .\技能.w3a .\技能.csv --data .\zhCN-1.27.0\mpq\Units
-python .\w3u_tool.py mod-export .\物品.w3t .\物品.csv --data .\zhCN-1.27.0\mpq\Units
-python .\w3u_tool.py mod-export .\科技.w3q .\科技.csv --data .\zhCN-1.27.0\mpq\Units
+python .\w3u_tool.py mod-export .\技能.w3a .\技能.csv --data .\<版本数据目录>\Units
+python .\w3u_tool.py mod-export .\物品.w3t .\物品.csv --data .\<版本数据目录>\Units
+python .\w3u_tool.py mod-export .\科技.w3q .\科技.csv --data .\<版本数据目录>\Units
 ```
 
 ### 3. 将修改复原为对应格式
@@ -66,15 +66,15 @@ python .\w3u_tool.py mod-export .\科技.w3q .\科技.csv --data .\zhCN-1.27.0\m
 `.w3u` 使用完整属性回写命令：
 
 ```powershell
-python .\w3u_tool.py apply-full-csv ".\原始单位.w3u" ".\编辑后的单位.csv" ".\可导入单位.w3u" --data ".\zhCN-1.27.0\mpq\Units"
+python .\w3u_tool.py apply-full-csv ".\原始单位.w3u" ".\编辑后的单位.csv" ".\可导入单位.w3u" --data ".\data\Units"
 ```
 
 `.w3a`、`.w3t`、`.w3q` 使用修改项回写命令，输入与输出扩展名必须相同：
 
 ```powershell
-python .\w3u_tool.py apply-mod-csv .\技能.w3a .\技能.csv .\技能-已修改.w3a --data .\zhCN-1.27.0\mpq\Units
-python .\w3u_tool.py apply-mod-csv .\物品.w3t .\物品.csv .\物品-已修改.w3t --data .\zhCN-1.27.0\mpq\Units
-python .\w3u_tool.py apply-mod-csv .\科技.w3q .\科技.csv .\科技-已修改.w3q --data .\zhCN-1.27.0\mpq\Units
+python .\w3u_tool.py apply-mod-csv .\技能.w3a .\技能.csv .\技能-已修改.w3a --data .\<版本数据目录>\Units
+python .\w3u_tool.py apply-mod-csv .\物品.w3t .\物品.csv .\物品-已修改.w3t --data .\<版本数据目录>\Units
+python .\w3u_tool.py apply-mod-csv .\科技.w3q .\科技.csv .\科技-已修改.w3q --data .\<版本数据目录>\Units
 ```
 
 在面板中点“表格复原为 W3U/W3A/W3T/W3Q”可完成对应操作。选择导出表格时使用的原始物编文件、编辑后的 XLSX/CSV 和新的输出路径。原始文件不会被覆盖。
@@ -122,10 +122,10 @@ python .\w3u_tool.py export .\1.w3u
 - `1.w3u.json` 是完整数据，适合程序处理，也适合精确修改。
 - `1.w3u.csv` 可以用 Excel 打开，适合查看单位、字段和值。
 
-普通 CSV 只列出 `.w3u` 实际保存的改动项。如果要像物编窗口那样看到继承自原始单位的完整属性，运行 `full-export`，并传入当前编辑器版本配套的 `mpq\units` 数据目录：
+普通 CSV 只列出 `.w3u` 实际保存的改动项。如果要像物编窗口那样看到继承自原始单位的完整属性，运行 `full-export`，并传入当前编辑器版本配套的 `Units` 数据目录。仓库自带的 `data\Units` 只包含单位表，可直接用于 W3U：
 
 ```powershell
-python .\w3u_tool.py full-export .\1.w3u .\1.w3u.full.v3.csv --data ".\zhCN-1.27.0\mpq\Units"
+python .\w3u_tool.py full-export .\1.w3u .\1.w3u.full.v3.csv --data ".\data\Units"
 ```
 
 `1.w3u.full.v3.csv` 每个单位占一行，属性列合并基础数据和 `.w3u` 覆盖值；覆盖值优先。属性列用物编字段编码区分，同名的 X/Y 或等级字段不会互相覆盖。编辑时只改属性值列；保留 `table`、`object_id`、`base_id` 和字段标题。
@@ -200,7 +200,7 @@ CSV 中常改的列：
 如果编辑的是完整物编表 `1.w3u.full.v3.csv`，改完后执行下面命令，生成新的 `1.w3u.import.w3u`：
 
 ```powershell
-python .\w3u_tool.py apply-full-csv .\1.w3u .\1.w3u.full.v3.csv .\1.w3u.import.w3u --data ".\zhCN-1.27.0\mpq\Units"
+python .\w3u_tool.py apply-full-csv .\1.w3u .\1.w3u.full.v3.csv .\1.w3u.import.w3u --data ".\data\Units"
 ```
 
 工具会把 CSV 值和原始 W3U 当前值比较，只写入实际改动；改回默认值的字段会移除覆盖项。原始 `1.w3u` 不会被覆盖。生成的 `1.w3u.import.w3u` 由你在地图编辑器中导入。

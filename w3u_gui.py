@@ -17,7 +17,7 @@ import w3u_tool as core
 
 
 BASE_DIR = Path(__file__).resolve().parent
-DEFAULT_DATA_DIR = Path("zhCN-1.27.0") / "mpq" / "Units"
+DEFAULT_DATA_DIR = Path("data") / "Units"
 
 
 class W3UGui:
@@ -300,7 +300,7 @@ class W3UGui:
 
     def _browse_data(self) -> None:
         selected = filedialog.askdirectory(
-            title="选择含对应 MetaData.slk 的 mpq\\Units 文件夹",
+            title="选择含对应 MetaData.slk 的 Units 文件夹",
             initialdir=self._initial_dir(self.data_var.get()),
         )
         if selected:

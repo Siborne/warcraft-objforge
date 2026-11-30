@@ -24,9 +24,19 @@ ObjForge exports Warcraft III object data to editable, styled spreadsheets and r
 
 - Windows
 - Python 3.8 or later
-- Warcraft III object editor data containing the matching `*MetaData.slk` and base SLK/TXT files
+- The bundled unit data in `data/Units`, or matching object editor data from another Warcraft III version
 
-The repository does not include Warcraft III game data or map test fixtures.
+The repository includes only the unit tables needed by the W3U workflows. The full Warcraft III game-data folder and map test fixtures are not included.
+
+## Landing page
+
+The static landing page lives in `site/`. Pushes to `main` deploy it to GitHub Pages through `.github/workflows/deploy-pages.yml`.
+
+```powershell
+python -m http.server 4173 --directory site
+```
+
+Open <http://localhost:4173/> for a local preview. The deployed site is <https://siborne.github.io/warcraft-objforge/>.
 
 ## Run
 
@@ -63,21 +73,22 @@ Set `operation` to `delete` for an existing object to remove it. Every existing 
 ## Command line
 
 ```powershell
-python .\w3u_tool.py full-export .\单位.w3u .\单位.xlsx --data .\zhCN-1.27.0\mpq\Units
-python .\w3u_tool.py apply-full-csv .\单位.w3u .\单位.xlsx .\单位-已修改.w3u --data .\zhCN-1.27.0\mpq\Units
+python .\w3u_tool.py full-export .\单位.w3u .\单位.xlsx --data .\data\Units
+python .\w3u_tool.py apply-full-csv .\单位.w3u .\单位.xlsx .\单位-已修改.w3u --data .\data\Units
 
-python .\w3u_tool.py mod-export .\技能.w3a .\技能.xlsx --data .\zhCN-1.27.0\mpq\Units
-python .\w3u_tool.py apply-mod-csv .\技能.w3a .\技能.xlsx .\技能-已修改.w3a --data .\zhCN-1.27.0\mpq\Units
+python .\w3u_tool.py mod-export .\技能.w3a .\技能.xlsx --data .\<版本数据目录>\Units
+python .\w3u_tool.py apply-mod-csv .\技能.w3a .\技能.xlsx .\技能-已修改.w3a --data .\<版本数据目录>\Units
 ```
 
 Use `.w3t` for items and `.w3q` for upgrades with the same `mod-export` / `apply-mod-csv` commands.
+The bundled `data/Units` contains unit tables only; ability, item and upgrade exports need the matching metadata files from your editor version.
 
 ## Notes
 
 - The source object file is never overwritten.
 - Keep identifier columns unchanged when editing exported tables.
 - Import the rebuilt file through World Editor, then save the map.
-- Warcraft III game data and map files are intentionally excluded from this repository.
+- Only the unit tables under `data/Units` are bundled from Warcraft III game data. Other game data and map files remain external.
 
 See [W3U工具使用说明.md](W3U工具使用说明.md) for the complete Chinese guide.
 

@@ -12,7 +12,8 @@
 /*.json
 /*.xlsx
 
-# Bundled editor data and previous parser experiments
+# Local full editor data and previous parser experiments.
+# Only the extracted unit tables under /data/ are tracked.
 /zhCN-1.27.0/
 /war3-object-editor/
 
@@ -20,3 +21,6 @@
 __pycache__/
 /.codex/
 /.reasonix/
+
+# Local duplicate left by the static-site copy step
+/site/site/

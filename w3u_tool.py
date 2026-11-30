@@ -33,10 +33,17 @@ from typing import Any, Dict, Iterable, List, Optional, Sequence, Tuple
 
 
 FORMAT_ID = "wc3-object-data"
+BASE_DIR = Path(__file__).resolve().parent
 FIXED_TYPES = {0, 1, 2, 4, 5}
 STRING_TYPES = {3, *range(6, 22)}
 OPTIONAL_INT_EXTENSIONS = {".w3a", ".w3d", ".w3q"}
 OBJECT_EXTENSIONS = {".w3u", ".w3t", ".w3b", ".w3d", ".w3a", ".w3h", ".w3q"}
+
+
+def project_path(value: str) -> Path:
+    path = Path(value)
+    return path if path.is_absolute() else BASE_DIR / path
+
 
 TYPE_NAMES = {
     0: "int",
@@ -1731,14 +1738,14 @@ def full_export_rows(
 
 
 def command_full_export(args: argparse.Namespace) -> int:
-    path = Path(args.input)
+    path = project_path(args.input)
     if path.suffix.casefold() != ".w3u":
         raise W3UError("full-export is the inherited-property export for .w3u files")
-    data_dir = Path(args.data)
+    data_dir = project_path(args.data)
     document = parse_object_data(path.read_bytes(), path.suffix)
     metadata, bases, localized = load_unit_metadata(data_dir)
     columns, rows = full_export_rows(document, metadata, bases, localized)
-    output = Path(args.output)
+    output = project_path(args.output)
     write_table(output, columns, rows, metadata, localized)
     print(f"full editor view: {output}")
     print(
@@ -1750,15 +1757,16 @@ def command_full_export(args: argparse.Namespace) -> int:
 
 
 def command_export_mods(args: argparse.Namespace) -> int:
-    source = Path(args.input)
+    source = project_path(args.input)
     extension = source.suffix.casefold()
     if extension not in (".w3a", ".w3t", ".w3q"):
         raise W3UError("mod-export supports .w3a, .w3t and .w3q files")
     document = parse_object_data(source.read_bytes(), extension)
-    metadata, localized = load_format_metadata(Path(args.data), extension)
-    bases = load_format_bases(Path(args.data), extension)
+    data_dir = project_path(args.data)
+    metadata, localized = load_format_metadata(data_dir, extension)
+    bases = load_format_bases(data_dir, extension)
     columns, rows = format_full_export_rows(document, metadata, bases, localized)
-    output = Path(args.output)
+    output = project_path(args.output)
     write_table(output, columns, rows, metadata, localized)
     print(f"field CSV: {output}")
     print(
@@ -1771,17 +1779,18 @@ def command_export_mods(args: argparse.Namespace) -> int:
 
 
 def command_apply_mods_csv(args: argparse.Namespace) -> int:
-    source = Path(args.input)
+    source = project_path(args.input)
     extension = source.suffix.casefold()
     if extension not in (".w3a", ".w3t", ".w3q"):
         raise W3UError("apply-mod-csv supports .w3a, .w3t and .w3q files")
     document = parse_object_data(source.read_bytes(), extension)
-    metadata, _localized = load_format_metadata(Path(args.data), extension)
-    bases = load_format_bases(Path(args.data), extension)
-    changed = apply_format_full_csv(document, Path(args.csv), metadata, bases)
+    data_dir = project_path(args.data)
+    metadata, _localized = load_format_metadata(data_dir, extension)
+    bases = load_format_bases(data_dir, extension)
+    changed = apply_format_full_csv(document, project_path(args.csv), metadata, bases)
     rebuilt = build_object_data(document_to_json(document))
     parse_object_data(rebuilt, extension)
-    output = Path(args.output)
+    output = project_path(args.output)
     if output.suffix.casefold() != extension:
         raise W3UError(f"output extension must match input format: {extension}")
     if output.resolve() == source.resolve():
@@ -2472,14 +2481,14 @@ def apply_format_full_csv(
 
 
 def command_apply_full_csv(args: argparse.Namespace) -> int:
-    source = Path(args.input)
+    source = project_path(args.input)
     document = parse_object_data(source.read_bytes(), source.suffix)
-    metadata, bases, _localized = load_unit_metadata(Path(args.data))
-    changed = apply_full_csv(document, Path(args.csv), metadata, bases)
+    metadata, bases, _localized = load_unit_metadata(project_path(args.data))
+    changed = apply_full_csv(document, project_path(args.csv), metadata, bases)
     rebuilt = build_object_data(document_to_json(document))
     parse_object_data(rebuilt, source.suffix)
 
-    output = Path(args.output)
+    output = project_path(args.output)
     if output.exists() and not args.force:
         raise W3UError(f"output already exists: {output}; use --force")
     output.write_bytes(rebuilt)
@@ -2489,7 +2498,7 @@ def command_apply_full_csv(args: argparse.Namespace) -> int:
 
 
 def command_inspect(args: argparse.Namespace) -> int:
-    path = Path(args.input)
+    path = project_path(args.input)
     document = parse_object_data(path.read_bytes(), path.suffix)
     print(f"file: {path}")
     print(f"version: {document.version}")
@@ -2508,10 +2517,10 @@ def command_inspect(args: argparse.Namespace) -> int:
 
 
 def command_export(args: argparse.Namespace) -> int:
-    path = Path(args.input)
+    path = project_path(args.input)
     document = parse_object_data(path.read_bytes(), path.suffix)
-    json_path = Path(args.json) if args.json else path.with_suffix(path.suffix + ".json")
-    csv_path = Path(args.csv) if args.csv else path.with_suffix(path.suffix + ".csv")
+    json_path = project_path(args.json) if args.json else path.with_suffix(path.suffix + ".json")
+    csv_path = project_path(args.csv) if args.csv else path.with_suffix(path.suffix + ".csv")
     save_json(document, json_path)
     save_csv(document, csv_path)
     print(f"JSON: {json_path}")
@@ -2520,9 +2529,9 @@ def command_export(args: argparse.Namespace) -> int:
 
 
 def command_build(args: argparse.Namespace) -> int:
-    document = json.loads(Path(args.input).read_text(encoding="utf-8"))
+    document = json.loads(project_path(args.input).read_text(encoding="utf-8"))
     data = build_object_data(document)
-    output = Path(args.output)
+    output = project_path(args.output)
     if output.exists() and not args.force:
         raise W3UError(f"output already exists: {output}; use --force")
     output.write_bytes(data)
@@ -2531,12 +2540,12 @@ def command_build(args: argparse.Namespace) -> int:
 
 
 def command_rename(args: argparse.Namespace) -> int:
-    path = Path(args.input)
+    path = project_path(args.input)
     document = parse_object_data(path.read_bytes(), path.suffix)
     mapping = parse_mapping(args.mapping)
     count = rename_custom_ids(document, mapping, args.replace_text)
     data = build_object_data(document_to_json(document))
-    output = Path(args.output)
+    output = project_path(args.output)
     if output.exists() and not args.force:
         raise W3UError(f"output already exists: {output}; use --force")
     output.write_bytes(data)
@@ -2545,11 +2554,11 @@ def command_rename(args: argparse.Namespace) -> int:
 
 
 def command_apply_csv(args: argparse.Namespace) -> int:
-    path = Path(args.input)
+    path = project_path(args.input)
     document = parse_object_data(path.read_bytes(), path.suffix)
-    count = apply_csv(document, Path(args.csv))
+    count = apply_csv(document, project_path(args.csv))
     data = build_object_data(document_to_json(document))
-    output = Path(args.output)
+    output = project_path(args.output)
     if output.exists() and not args.force:
         raise W3UError(f"output already exists: {output}; use --force")
     output.write_bytes(data)
@@ -2558,7 +2567,7 @@ def command_apply_csv(args: argparse.Namespace) -> int:
 
 
 def command_verify(args: argparse.Namespace) -> int:
-    path = Path(args.input)
+    path = project_path(args.input)
     original = path.read_bytes()
     document = parse_object_data(original, path.suffix)
     rebuilt = build_object_data(document_to_json(document))
