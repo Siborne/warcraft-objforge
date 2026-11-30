@@ -1167,6 +1167,26 @@ code {
   border-color: rgba(255, 189, 102, 0.1);
 }
 
+.workflow-note-positive {
+  background: rgba(186, 255, 106, 0.055);
+  border-color: rgba(186, 255, 106, 0.16);
+}
+
+.workflow-note-positive .note-mark {
+  color: var(--lime);
+  border-color: rgba(186, 255, 106, 0.3);
+}
+
+.workflow-note-positive p {
+  color: #b9cdbd;
+}
+
+.workflow-note-positive code {
+  color: #d9ffe6;
+  background: rgba(186, 255, 106, 0.07);
+  border-color: rgba(186, 255, 106, 0.1);
+}
+
 .steps {
   position: relative;
 }

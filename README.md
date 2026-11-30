@@ -24,9 +24,9 @@ ObjForge exports Warcraft III object data to editable, styled spreadsheets and r
 
 - Windows
 - Python 3.8 or later
-- The bundled unit data in `data/Units`, or matching object editor data from another Warcraft III version
+- The bundled object data in `data/Units`, or matching object editor data from another Warcraft III version
 
-The repository includes only the unit tables needed by the W3U workflows. The full Warcraft III game-data folder and map test fixtures are not included.
+The repository includes the complete `Units` object-data tables extracted from Warcraft III `zhCN-1.27.0` (units, abilities, items, upgrades, destructables and related strings). The full game-data folder and map test fixtures are not included.
 
 ## Landing page
 
@@ -76,19 +76,19 @@ Set `operation` to `delete` for an existing object to remove it. Every existing 
 python .\w3u_tool.py full-export .\单位.w3u .\单位.xlsx --data .\data\Units
 python .\w3u_tool.py apply-full-csv .\单位.w3u .\单位.xlsx .\单位-已修改.w3u --data .\data\Units
 
-python .\w3u_tool.py mod-export .\技能.w3a .\技能.xlsx --data .\<版本数据目录>\Units
-python .\w3u_tool.py apply-mod-csv .\技能.w3a .\技能.xlsx .\技能-已修改.w3a --data .\<版本数据目录>\Units
+python .\w3u_tool.py mod-export .\技能.w3a .\技能.xlsx --data .\data\Units
+python .\w3u_tool.py apply-mod-csv .\技能.w3a .\技能.xlsx .\技能-已修改.w3a --data .\data\Units
 ```
 
 Use `.w3t` for items and `.w3q` for upgrades with the same `mod-export` / `apply-mod-csv` commands.
-The bundled `data/Units` contains unit tables only; ability, item and upgrade exports need the matching metadata files from your editor version.
+The bundled `data/Units` contains the complete object-data tables, so unit, ability, item and upgrade workflows work out of the box.
 
 ## Notes
 
 - The source object file is never overwritten.
 - Keep identifier columns unchanged when editing exported tables.
 - Import the rebuilt file through World Editor, then save the map.
-- Only the unit tables under `data/Units` are bundled from Warcraft III game data. Other game data and map files remain external.
+- The complete `Units` object-data tables are bundled from Warcraft III `zhCN-1.27.0`. Other game data and map files remain external.
 
 See [W3U工具使用说明.md](W3U工具使用说明.md) for the complete Chinese guide.
 
