@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://siborne.github.io/warcraft-objforge/sitemap.xml
+Sitemap: https://siborne.top/warcraft-objforge/sitemap.xml

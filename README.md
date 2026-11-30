@@ -36,7 +36,7 @@ The static landing page lives in `site/`. Pushes to `main` deploy it to GitHub P
 python -m http.server 4173 --directory site
 ```
 
-Open <http://localhost:4173/> for a local preview. The deployed site is <https://siborne.github.io/warcraft-objforge/>.
+Open <http://localhost:4173/> for a local preview. The deployed site is <https://siborne.top/warcraft-objforge/>.
 
 ## Run
 
